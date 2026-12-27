@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>N00B's AI usage</title>
+<meta name="description" content="Every AI token I've used, by company, model and day.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M0 14 4 8l3 3 4-9 5 12z' fill='%23f2703a'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mute:#59636e;--rule:#d1d9e0;--soft:#f3f5f7}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#f0f6fc;--mute:#9198a1;--rule:#30363d;--soft:#1a2029}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1180px;margin:0 auto;padding:28px 28px 40px}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+button:focus-visible,a:focus-visible{outline:2px solid #f2703a;outline-offset:3px}
+.path{min-height:24px;color:var(--mute);font-size:15px}
+.path button,.path a{color:var(--mute);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--rule)}
+.path button:hover,.path a:hover{color:var(--fg)}
+h1{margin:10px 0 0;font-size:clamp(54px,8vw,84px);line-height:1;letter-spacing:-.045em;font-weight:700}
+.about{margin:10px 0 0;font-size:18px;max-width:46em}
+.about span{color:var(--mute)}
+.bar{display:flex;flex-wrap:wrap;gap:0 28px;justify-content:space-between;margin:18px 0 0;border-bottom:1px solid var(--rule)}
+.pick{display:flex;gap:4px;margin-bottom:-1px;overflow-x:auto;scrollbar-width:none}
+.pick::-webkit-scrollbar{display:none}
+.pick button{display:flex;align-items:center;gap:8px;padding:10px;white-space:nowrap;color:var(--mute);border-bottom:2px solid transparent}
+.pick button:first-child{padding-left:0}
+#companies{flex-basis:100%}
+.pick button:hover{color:var(--fg)}
+.pick button[aria-pressed=true]{color:var(--fg);border-color:var(--c,var(--fg))}
+.pick svg{width:20px;height:20px;fill:currentColor;flex:none}
+.pick button[aria-pressed=true] svg{fill:var(--c,currentColor)}
+#chart{position:relative;margin-top:4px;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:crosshair}
+#chart>svg{display:block;width:100%;overflow:visible}
+#chart text{fill:var(--mute);font-size:13px}
+#labels button,#labels div{position:absolute;left:0;transform:translateY(-100%);white-space:nowrap;font-size:15px;line-height:20px;padding:4px 0 1px}
+#labels button:hover b{text-decoration:underline;text-underline-offset:3px}
+#labels b{font-weight:500}
+#labels i{font-style:normal;color:var(--mute);margin-left:7px}
+#tip{position:absolute;top:0;pointer-events:none;white-space:nowrap;font-size:14px;line-height:19px;background:var(--bg);padding:2px 8px}
+#tip span{color:var(--mute)}
+#none{position:absolute;left:0;right:0;top:40%;text-align:center;color:var(--mute)}
+.hint{margin:18px 0 0;color:var(--mute);font-size:14px}
+[hidden]{display:none!important}
+@media (max-width:640px){main{padding:20px 16px 32px}.about{font-size:16px}.pick button{padding:10px 8px}#labels button,#labels div{font-size:13.5px}}
+</style>
+</head>
+<body>
+<main>
+  <nav class="path" id="path" aria-label="Where you are"></nav>
+  <h1 id="big"></h1>
+  <p class="about" id="about" aria-live="polite"></p>
+  <div class="bar">
+    <div class="pick" id="companies" role="group" aria-label="Company"></div>
+    <div class="pick" id="ranges" role="group" aria-label="Time frame"></div>
+    <div class="pick" id="units" role="group" aria-label="What to count"></div>
+  </div>
+  <div id="chart"><svg aria-hidden="true"></svg><div id="labels"></div><div id="tip" hidden></div><p id="none" hidden></p></div>
+  <p class="hint" id="hint"></p>
+</main>
+<noscript><p style="padding:28px">This page needs JavaScript. The same graph is on my GitHub profile.</p></noscript>
+<script id="data" type="application/json">{"start":"2025-10-15","length":439,"gemini":438,"companies":[{"id":"anthropic","name":"Anthropic","color":"#e0714a","logo":["M13.827 3.52h3.603L24 20h-3.603l-6.57-16.48zm-7.258 0h3.767L16.906 20h-3.674l-1.343-3.461H5.017l-1.344 3.46H0L6.57 3.522zm4.132 9.959L8.453 7.687 6.205 13.48H10.7z"]},{"id":"openai","name":"OpenAI","color":"#2fa58c","logo":["M9.205 8.658v-2.26c0-.19.072-.333.238-.428l4.543-2.616c.619-.357 1.356-.523 2.117-.523 2.854 0 4.662 2.212 4.662 4.566 0 .167 0 .357-.024.547l-4.71-2.759a.797.797 0 00-.856 0l-5.97 3.473zm10.609 8.8V12.06c0-.333-.143-.57-.429-.737l-5.97-3.473 1.95-1.118a.433.433 0 01.476 0l4.543 2.617c1.309.76 2.189 2.378 2.189 3.948 0 1.808-1.07 3.473-2.76 4.163zM7.802 12.703l-1.95-1.142c-.167-.095-.239-.238-.239-.428V5.899c0-2.545 1.95-4.472 4.591-4.472 1 0 1.927.333 2.712.928L8.23 5.067c-.285.166-.428.404-.428.737v6.898zM12 15.128l-2.795-1.57v-3.33L12 8.658l2.795 1.57v3.33L12 15.128zm1.796 7.23c-1 0-1.927-.332-2.712-.927l4.686-2.712c.285-.166.428-.404.428-.737v-6.898l1.974 1.142c.167.095.238.238.238.428v5.233c0 2.545-1.974 4.472-4.614 4.472zm-5.637-5.303l-4.544-2.617c-1.308-.761-2.188-2.378-2.188-3.948A4.482 4.482 0 014.21 6.327v5.423c0 .333.143.571.428.738l5.947 3.449-1.95 1.118a.432.432 0 01-.476 0zm-.262 3.9c-2.688 0-4.662-2.021-4.662-4.519 0-.19.024-.38.047-.57l4.686 2.71c.286.167.571.167.856 0l5.97-3.448v2.26c0 .19-.07.333-.237.428l-4.543 2.616c-.619.357-1.356.523-2.117.523zm5.899 2.83a5.947 5.947 0 005.827-4.756C22.287 18.339 24 15.84 24 13.296c0-1.665-.713-3.282-1.998-4.448.119-.5.19-.999.19-1.498 0-3.401-2.759-5.947-5.946-5.947-.642 0-1.26.095-1.88.31A5.962 5.962 0 0010.205 0a5.947 5.947 0 00-5.827 4.757C1.713 5.447 0 7.945 0 10.49c0 1.666.713 3.283 1.998 4.448-.119.5-.19 1-.19 1.499 0 3.401 2.759 5.946 5.946 5.946.642 0 1.26-.095 1.88-.309a5.96 5.96 0 004.162 1.713z"]},{"id":"google","name":"Google","color":"#4a86e8","logo":["M23 12.245c0-.905-.075-1.565-.236-2.25h-10.54v4.083h6.186c-.124 1.014-.797 2.542-2.294 3.569l-.021.136 3.332 2.53.23.022C21.779 18.417 23 15.593 23 12.245z","M12.225 23c3.03 0 5.574-.978 7.433-2.665l-3.542-2.688c-.948.648-2.22 1.1-3.891 1.1a6.745 6.745 0 01-6.386-4.572l-.132.011-3.465 2.628-.045.124C4.043 20.531 7.835 23 12.225 23z","M5.84 14.175A6.65 6.65 0 015.463 12c0-.758.138-1.491.361-2.175l-.006-.147-3.508-2.67-.115.054A10.831 10.831 0 001 12c0 1.772.436 3.447 1.197 4.938l3.642-2.763z","M12.225 5.253c2.108 0 3.529.892 4.34 1.638l3.167-3.031C17.787 2.088 15.255 1 12.225 1 7.834 1 4.043 3.469 2.197 7.062l3.63 2.763a6.77 6.77 0 016.398-4.572z"]},{"id":"mistral","name":"Mistral","color":"#e8a317","logo":["M3.428 3.4h3.429v3.428h3.429v3.429h-.002 3.431V6.828h3.427V3.4h3.43v13.714H24v3.429H13.714v-3.428h-3.428v-3.429h-3.43v3.428h3.43v3.429H0v-3.429h3.428V3.4zm10.286 13.715h3.428v-3.429h-3.427v3.429z"]},{"id":"deepseek","name":"DeepSeek","color":"#5b74f0","logo":["M23.748 4.482c-.254-.124-.364.113-.512.234-.051.039-.094.09-.137.136-.372.397-.806.657-1.373.626-.829-.046-1.537.214-2.163.848-.133-.782-.575-1.248-1.247-1.548-.352-.156-.708-.311-.955-.65-.172-.241-.219-.51-.305-.774-.055-.16-.11-.323-.293-.35-.2-.031-.278.136-.356.276-.313.572-.434 1.202-.422 1.84.027 1.436.633 2.58 1.838 3.393.137.093.172.187.129.323-.082.28-.18.552-.266.833-.055.179-.137.217-.329.14a5.526 5.526 0 01-1.736-1.18c-.857-.828-1.631-1.742-2.597-2.458a11.365 11.365 0 00-.689-.471c-.985-.957.13-1.743.388-1.836.27-.098.093-.432-.779-.428-.872.004-1.67.295-2.687.684a3.055 3.055 0 01-.465.137 9.597 9.597 0 00-2.883-.102c-1.885.21-3.39 1.102-4.497 2.623C.082 8.606-.231 10.684.152 12.85c.403 2.284 1.569 4.175 3.36 5.653 1.858 1.533 3.997 2.284 6.438 2.14 1.482-.085 3.133-.284 4.994-1.86.47.234.962.327 1.78.397.63.059 1.236-.03 1.705-.128.735-.156.684-.837.419-.961-2.155-1.004-1.682-.595-2.113-.926 1.096-1.296 2.746-2.642 3.392-7.003.05-.347.007-.565 0-.845-.004-.17.035-.237.23-.256a4.173 4.173 0 001.545-.475c1.396-.763 1.96-2.015 2.093-3.517.02-.23-.004-.467-.247-.588zM11.581 18c-2.089-1.642-3.102-2.183-3.52-2.16-.392.024-.321.471-.235.763.09.288.207.486.371.739.114.167.192.416-.113.603-.673.416-1.842-.14-1.897-.167-1.361-.802-2.5-1.86-3.301-3.307-.774-1.393-1.224-2.887-1.298-4.482-.02-.386.093-.522.477-.592a4.696 4.696 0 011.529-.039c2.132.312 3.946 1.265 5.468 2.774.868.86 1.525 1.887 2.202 2.891.72 1.066 1.494 2.082 2.48 2.914.348.292.625.514.891.677-.802.09-2.14.11-3.054-.614zm1-6.44a.306.306 0 01.415-.287.302.302 0 01.2.288.306.306 0 01-.31.307.303.303 0 01-.304-.308zm3.11 1.596c-.2.081-.399.151-.59.16a1.245 1.245 0 01-.798-.254c-.274-.23-.47-.358-.552-.758a1.73 1.73 0 01.016-.588c.07-.327-.008-.537-.239-.727-.187-.156-.426-.199-.688-.199a.559.559 0 01-.254-.078c-.11-.054-.2-.19-.114-.358.028-.054.16-.186.192-.21.356-.202.767-.136 1.146.016.352.144.618.408 1.001.782.391.451.462.576.685.914.176.265.336.537.445.848.067.195-.019.354-.25.452z"]},{"id":"cursor","name":"Cursor","color":"#8b949e","logo":["M22.106 5.68L12.5.135a.998.998 0 00-.998 0L1.893 5.68a.84.84 0 00-.419.726v11.186c0 .3.16.577.42.727l9.607 5.547a.999.999 0 00.998 0l9.608-5.547a.84.84 0 00.42-.727V6.407a.84.84 0 00-.42-.726zm-.603 1.176L12.228 22.92c-.063.108-.228.064-.228-.061V12.34a.59.59 0 00-.295-.51l-9.11-5.26c-.107-.062-.063-.228.062-.228h18.55c.264 0 .428.286.296.514z"]}],"models":[{"id":"claude-opus-5-5","name":"Opus 5.5","company":"anthropic","color":"#f2703a","counts":true,"estimated":false,"days":[[342,2120106,20,2.07],[343,10006966,78,5.27],[345,147600561,427,76.04],[346,342383468,948,119.17],[347,287692634,715,86.84],[348,268378707,563,89.08],[349,214138133,864,77.19],[350,190110326,370,55.96],[351,141946190,515,43.08],[352,273561549,833,90.7],[353,216624765,1085,93.5],[354,524311499,1364,196.72],[355,199609537,572,78.48],[356,724159401,2149,227.62],[357,165569085,473,51.12],[358,20366600,54,5.57],[361,573603642,1311,172.67],[362,530351658,1112,161.95],[363,160489566,350,54.16],[364,775149810,1562,233.16],[365,731010990,1904,274.61],[366,587911671,1162,186.49],[367,676486438,1367,217.98],[368,750516721,1275,249.03],[369,561246217,1271,174.48],[370,594875820,1059,186.98],[371,388265438,783,131.89],[372,152632067,395,60.53],[373,539747924,832,157.89],[374,521257754,1101,172.65],[375,189857470,413,86.81],[376,659786418,1954,269.91],[377,180239402,356,68.44],[378,169203598,279,47.97],[379,1210925612,2513,355.49],[380,211013498,534,92.5],[381,6215013,11,1.44],[383,155367759,421,50.95],[386,221448321,416,85.72],[387,178076599,365,60.44],[388,275682661,461,79.66],[389,491534712,1143,150.54],[390,261044758,758,96.16],[391,186459453,481,66.08],[392,373104319,828,126.06],[393,393282810,1288,139.44],[394,98922437,359,37.62],[395,105825900,421,39.41],[396,1261518,9,1.71],[398,10549891,23,5.75],[399,29164856,101,17.14],[400,31128821,104,12.69],[401,218714383,768,82.45],[402,84201332,277,30.83],[403,216875728,822,88.68],[404,189063705,608,60.45],[405,294133202,1080,100.87],[406,198296,1,1.27],[407,26693440,118,11.57],[408,174451673,624,64.39],[409,118201106,440,47.55],[410,579312593,1956,195.31],[411,112455393,451,44.41],[412,62770512,223,26.92],[413,333434217,1240,126.62],[414,232231029,817,82.83],[415,11678852,51,6.37],[416,48177547,219,24.43],[417,378729648,1501,146.33],[418,40363273,200,20.09],[419,308974630,1408,120.99],[421,12809711,83,7.42],[422,5406501,33,5.51],[423,81178217,357,41.42],[432,29048114,129,17.23],[433,387832,5,0.74]]},{"id":"claude-opus-5","name":"Opus 5","company":"anthropic","color":"#cf4433","counts":true,"estimated":false,"days":[[283,91938767,246,73.89],[284,120338597,339,88.01],[285,46468690,66,45.85],[286,165079623,382,120.29],[287,89920512,160,58.47],[288,42205431,58,36.05],[289,93174030,108,81.77],[290,93441707,390,71.47],[291,118023679,512,83.9],[292,34908601,228,32.11],[293,75985929,452,55.05],[294,1018165,19,1.36],[295,120241601,419,78.32],[296,37506637,169,26.74],[297,35154034,206,26.12],[298,116572583,401,73.93],[299,16881752,103,12.5],[300,100769,2,0.29],[302,2859422,16,4.42],[303,1316663,21,1.38],[304,11192312,98,10.62],[305,148019168,563,93.35],[306,124616792,403,77.03],[308,215250,4,0.35],[309,46805560,333,35.69],[310,92169494,421,60.43],[312,17317193,132,12.94],[313,357908701,692,213.04],[314,31761751,157,29.42],[315,154468643,373,93.43],[316,479467411,1062,275.73],[317,204760372,572,142.35],[318,104385980,418,67.61],[319,262089778,861,163.21],[320,285077527,632,161.65],[321,22719872,113,15.76],[322,8061384,67,6.01],[323,2281091,16,5.02],[325,78004018,300,60.17],[329,99550378,327,59.92],[330,64810,1,0.28],[331,136993555,369,89.91],[332,7392102,57,7.57],[334,207339,3,0.41],[335,1058855,11,1.42],[336,7306516,75,8.48],[339,59028202,221,40.05],[341,45220631,189,35.46],[342,112377131,209,71.88],[353,1533056,3,5.32],[367,19452458,70,14.98],[403,19102170,44,14.4]]},{"id":"claude-fable-5-2","name":"Fable 5.2","company":"anthropic","color":"#c2508c","counts":true,"estimated":false,"days":[[392,146874559,282,70.51],[396,269586846,485,118.56],[399,15625710,56,12.14],[401,11346029,63,10.16],[402,219335430,555,129.92],[403,14464217,52,14.56],[404,59955212,132,26.33],[408,1409112,9,2.7],[409,440423950,1292,257.98],[410,105273214,235,62.06],[411,86241749,144,46.2],[416,52692978,214,44.57],[417,69915313,278,59.61],[418,97677333,359,80.27],[421,33935969,129,30.26],[422,73794062,278,64.72],[423,55110674,200,45.39]]},{"id":"claude-opus-4-8","name":"Opus 4.8","company":"anthropic","color":"#a03545","counts":true,"estimated":false,"days":[[253,10859842,69,12.88],[254,22337957,58,16.28],[255,204110206,554,220.36],[256,8348306,32,7.08],[257,34143,1,0.05],[259,16842010,87,17.49],[260,93428625,280,95.24],[262,2818251,41,3.64],[271,8210683,57,10.12],[275,191009034,426,125.2],[276,138808998,280,103.29],[277,47718264,217,44.94],[278,146434763,325,98.56],[279,156477168,259,130.97],[280,18808757,203,15.52],[281,217682888,681,162.3],[282,64039039,206,57.72],[283,16407696,44,9.91],[295,11446243,118,8.75],[326,916276,13,0.9],[327,20759979,116,15.46],[339,5063012,49,4.37],[353,35115153,49,26.26],[357,435082,5,1.5],[364,1487367,2,7.42],[389,209259,1,0.11],[409,10102647,57,12.45],[413,4468865,30,4.55],[417,3734220,18,4.22],[434,7196584,29,5.57],[438,2313457,14,1.39]]},{"id":"claude-fable-5-1","name":"Fable 5.1","company":"anthropic","color":"#a83c74","counts":true,"estimated":false,"days":[[324,64798,1,0.52],[325,61154844,93,53.49],[326,65985,1,0.58],[327,819592,12,1.74],[328,337357,5,0.75],[329,1415525,18,3.43],[336,1895660,12,7.96],[337,29177010,60,30.34],[353,5890766,35,9.95],[354,62665451,157,50.96],[365,55572028,194,60.28],[367,182898231,413,118.94],[368,85496693,206,58.35],[375,90866180,331,110.89],[376,47636856,132,58.29]]},{"id":"claude-opus-5-6","name":"Opus 5.6","company":"anthropic","color":"#f7b23b","counts":true,"estimated":false,"days":[[432,116245503,495,107.6],[433,19316353,96,17.56],[434,82602412,337,62.92],[435,121592055,507,88.08],[436,73436005,298,56.59],[437,61366016,221,55.22],[438,75168931,290,49.58]]},{"id":"gpt-5.6-sol","name":"GPT-5.6 Sol","company":"openai","color":"#2fa58c","counts":true,"estimated":false,"days":[[325,11216065,93,7.89],[326,83056471,548,58.17],[328,2824065,17,3.1],[329,67098682,403,45.35],[330,66172227,391,49.85],[331,69916838,399,50.36],[332,9471581,55,9.11],[333,5341604,26,3.96],[334,4355846,30,3.85],[335,26777805,158,16.56],[338,8899506,62,6.65],[339,86910741,498,61.12],[340,43890418,255,32.12],[342,3677523,18,2.89]]},{"id":"claude-sonnet-5-5","name":"Sonnet 5.5","company":"anthropic","color":"#8562ad","counts":true,"estimated":false,"days":[[353,2079887,3,3.14],[408,2817178,22,1.42],[416,865096,4,0.8],[417,99547003,440,21.68],[418,66971280,288,16.64],[419,50498644,256,9.39],[432,1683411,9,0.97]]},{"id":"claude-fable-5","name":"Fable 5","company":"anthropic","color":"#87336a","counts":true,"estimated":false,"days":[[260,52656410,216,121.45],[282,60943660,75,98.33],[283,5587163,15,13.11],[311,79060258,356,95.91],[312,18243318,176,27.63]]},{"id":"claude-sonnet-5","name":"Sonnet 5","company":"anthropic","color":"#6f4f96","counts":true,"estimated":false,"days":[[300,33397336,265,13.32],[301,88463556,301,28.56],[302,4823169,32,1.96]]},{"id":"gpt-6-sol","name":"GPT-6 Sol","company":"openai","color":"#57c4a3","counts":true,"estimated":false,"days":[[342,2589157,16,1.09],[343,3158119,25,0.94],[345,1676067,11,0.82],[346,487627,3,0.35],[347,1616472,9,0.93],[348,6122059,38,3.27],[350,28973346,181,7.89],[359,47986332,283,12.57],[360,19493926,116,5.33],[365,2359743,19,0.79],[368,856038,6,0.47],[386,2422155,15,0.84]]},{"id":"claude-sonnet-4-6","name":"Sonnet 4.6","company":"anthropic","color":"#5c4480","counts":true,"estimated":false,"days":[[156,769521,20,1.68],[227,15134640,106,8.31],[228,4150389,19,2.8],[229,4136440,17,2.81],[234,305885,9,0.31],[275,17215317,175,10.27],[317,19009,1,0.05],[408,35392250,280,17.56],[409,10505814,86,5.6],[410,266538,2,0.84],[411,579497,4,1.03]]},{"id":"gpt-6-astra","name":"GPT-6 Astra","company":"openai","color":"#8bcf6b","counts":true,"estimated":false,"days":[[325,1155245,17,2.03],[327,2569478,17,5.22],[328,2864186,25,4.11],[351,20922252,122,31.08],[352,25350355,146,35.12],[353,8698264,51,13.58],[354,5519074,31,11.24],[355,758371,6,1.8],[356,811623,6,2.14],[357,6740541,37,13.42],[358,1094795,9,2.25],[359,3804622,22,7.02]]},{"id":"gpt-reserve","name":"GPT reserve","company":"openai","color":"#7f8b99","counts":false,"estimated":false,"days":[[326,24216972,154,0]]},{"id":"gpt-5.6-terra","name":"GPT-5.6 Terra","company":"openai","color":"#4c8f5a","counts":true,"estimated":false,"days":[[328,16346628,94,4.31]]},{"id":"gemini-app","name":"Gemini app","company":"google","color":"#4a86e8","counts":false,"estimated":true,"days":[[0,1623,2,0],[23,3690,2,0],[25,11178,6,0],[26,19059,4,0],[27,4386,3,0],[28,18295,16,0],[29,1280,1,0],[30,8071,6,0],[40,2626,3,0],[42,10576,8,0],[48,967,1,0],[54,1258,3,0],[57,21182,12,0],[62,2516,3,0],[66,209880,21,0],[67,13708,10,0],[68,2803,5,0],[70,3415,1,0],[72,597,1,0],[75,21595,5,0],[82,142969,17,0],[86,9576,5,0],[87,10240,3,0],[88,309,1,0],[89,3076,2,0],[90,3788,5,0],[91,25769,7,0],[92,14033,2,0],[93,7875,3,0],[95,1206,1,0],[97,1879,1,0],[98,5247,3,0],[99,50422,9,0],[101,9031,2,0],[105,1642,1,0],[106,612,1,0],[107,3235,3,0],[111,4561,3,0],[113,1730,2,0],[114,4783,2,0],[115,3580,2,0],[118,3179,2,0],[120,1405,2,0],[121,15837,3,0],[123,15076,6,0],[124,1619,3,0],[130,2454,2,0],[131,6867,2,0],[133,3294,2,0],[134,18453,11,0],[135,2468,3,0],[136,5705,7,0],[138,78768,11,0],[141,4940,5,0],[142,16810,7,0],[143,362931,23,0],[144,673822,21,0],[145,5621,5,0],[147,67906,10,0],[148,16979,4,0],[149,14368,10,0],[150,9527,3,0],[153,4412,8,0],[155,623,1,0],[160,5696,4,0],[162,25823,2,0],[166,6202389,29,0],[170,693,1,0],[173,10316,5,0],[176,10281,2,0],[177,1158,1,0],[179,32912,7,0],[186,5633,2,0],[190,8432,7,0],[191,23479,6,0],[199,2610,7,0],[200,2214,11,0],[201,255,1,0],[204,997,1,0],[205,24445,6,0],[209,1283,1,0],[210,55204,14,0],[214,6904,3,0],[217,5673,2,0],[219,109,1,0],[220,44014,10,0],[221,24973,9,0],[222,49389,25,0],[225,2659,1,0],[229,1197,1,0],[231,7158,5,0],[232,20665,5,0],[235,8092,2,0],[239,3751,5,0],[240,27828,5,0],[243,5359,3,0],[248,8065,4,0],[251,2280,1,0],[253,9002,3,0],[260,38863,11,0],[266,5002442,9,0],[267,1951,7,0],[268,5808,4,0],[269,11459,7,0],[271,4800,6,0],[272,9459,3,0],[273,4662,3,0],[275,1410,1,0],[281,12031,4,0],[282,2265,1,0],[286,2834,2,0],[287,9147,4,0],[289,8992,3,0],[293,1312,1,0],[294,53889,15,0],[295,2286,1,0],[298,25463,9,0],[299,22183,7,0],[300,13646,3,0],[301,23652,8,0],[302,6845,4,0],[304,9971,5,0],[306,6278,4,0],[309,1158,2,0],[310,60,1,0],[313,48245,15,0],[315,1159,1,0],[316,1209,2,0],[317,4536,2,0],[318,7,1,0],[319,546642,8,0],[321,1162,1,0],[322,2267,3,0],[325,1159,1,0],[326,9314,3,0],[327,2446,1,0],[328,10264,5,0],[329,3657,2,0],[331,1522,1,0],[334,25790,6,0],[336,9240,4,0],[341,11347,11,0],[342,2294,2,0],[343,1186,1,0],[345,3558,5,0],[346,243,2,0],[348,1178,1,0],[349,1126,1,0],[350,215,1,0],[351,9092,6,0],[353,173,1,0],[355,12694,5,0],[361,17376,15,0],[362,202490,60,0],[363,2222,6,0],[364,3367,2,0],[365,3057,3,0],[367,127840,25,0],[368,40019,16,0],[370,555,2,0],[371,2315,2,0],[372,5337,2,0],[386,1128,1,0],[388,208,1,0],[389,24782,10,0],[390,1229,2,0],[396,4733,6,0],[399,111906,14,0],[402,27032,7,0],[403,11895,12,0],[408,1140,1,0],[409,3845,2,0],[413,2174,2,0],[414,4673,2,0],[422,1124,1,0],[433,3537,7,0],[437,1850,2,0],[438,5800,3,0]]},{"id":"claude-haiku-5-5","name":"Haiku 5.5","company":"anthropic","color":"#5f7fb8","counts":true,"estimated":false,"days":[[357,4078044,18,0.16],[401,236539,8,0],[402,353369,14,0.01],[403,161264,4,0.01],[404,17864,2,0],[405,333154,15,0],[407,33550,3,0],[408,4646501,49,0.04],[409,28994,2,0],[410,300865,10,0.03],[417,44186,3,0],[419,278286,7,0.01],[423,237058,10,0.01],[433,234749,9,0.01],[434,131379,3,0.02],[435,111850,4,0.01],[438,176030,5,0.02]]},{"id":"gpt-6-luna","name":"GPT-6 Luna","company":"openai","color":"#4aa8c4","counts":true,"estimated":false,"days":[[403,373676,2,0.02],[408,765356,4,0.02],[413,979434,5,0.06],[415,397027,2,0.02],[432,762587,14,0.02],[433,601204,21,0],[434,1276881,33,0.02],[435,270436,8,0],[436,405511,2,0.02],[437,872349,18,0.02],[438,409391,2,0.02]]},{"id":"gemini-ai-mode","name":"Search AI Mode","company":"google","color":"#3fa9c9","counts":false,"estimated":true,"days":[[12,438,1,0],[14,497,1,0],[29,402,1,0],[63,1131,1,0],[66,542,1,0],[67,659,1,0],[96,286,1,0],[97,423,1,0],[104,3,1,0],[105,460,1,0],[135,336,1,0],[143,109,1,0],[156,5,1,0],[183,1990,4,0],[189,347,1,0],[190,3435,1,0],[198,4487,4,0],[245,504,1,0],[248,1084,1,0],[274,459,1,0],[275,299,1,0],[278,64,2,0],[281,730,1,0],[287,2866,1,0],[289,525,1,0],[291,482,1,0],[293,2076,2,0],[298,561,1,0],[299,745,1,0],[301,4978,2,0],[302,936,1,0],[308,825,1,0],[310,821,1,0],[314,588,2,0],[315,617,1,0],[316,1740,2,0],[317,5620,2,0],[318,707,2,0],[319,373,1,0],[320,2897,2,0],[321,1032,1,0],[322,167,1,0],[323,669,1,0],[325,1437,3,0],[326,2959,3,0],[328,3402,2,0],[329,1856,4,0],[330,7186,6,0],[331,1308,2,0],[333,3765,3,0],[335,7600,2,0],[336,2357,1,0],[339,8606,5,0],[340,13165,6,0],[341,552,1,0],[342,6309,5,0],[343,845,1,0],[344,1345,1,0],[345,1817,4,0],[346,2793,5,0],[347,3271,3,0],[348,3102,4,0],[349,133,1,0],[350,986,2,0],[351,964,1,0],[353,3271,3,0],[354,2794,3,0],[355,1315,2,0],[357,5629,6,0],[360,6314,6,0],[361,5619,6,0],[362,442,1,0],[363,3210,3,0],[364,13062,12,0],[365,5314,5,0],[366,750,1,0],[367,6348,4,0],[368,3083,2,0],[369,562,1,0],[372,11239,4,0],[374,1308,2,0],[375,1406,2,0],[376,6063,9,0],[377,4216,4,0],[379,5728,5,0],[380,3148,3,0],[381,691,1,0],[386,1677,2,0],[387,63997,3,0],[388,743,1,0],[390,494,1,0],[391,120620,3,0],[392,114215,3,0],[393,86056,3,0],[394,998,2,0],[395,1823,1,0],[396,82806,3,0],[399,428,2,0],[401,2109,6,0],[402,18636,10,0],[403,18557,16,0],[404,5740,9,0],[405,8213,14,0],[406,4329,4,0],[407,1360,3,0],[408,64837,37,0],[409,33351,41,0],[410,17693,13,0],[411,8878,8,0],[412,2198,6,0],[413,45985,35,0],[414,1728,4,0],[415,9985,12,0],[416,6912,10,0],[417,26215,18,0],[418,6389,14,0],[419,977,2,0],[420,1338,2,0],[421,733,3,0],[422,6110,5,0],[423,10915,13,0],[424,4173,6,0],[432,1225,4,0],[434,13674,13,0],[435,5008,9,0],[436,4723,11,0],[437,1490,4,0],[438,11328,9,0]]},{"id":"gemini-3.5-flash-medium","name":"Gemini 3.5 Flash","company":"google","color":"#7a8fe0","counts":true,"estimated":false,"days":[[243,116973,13,0.22]]},{"id":"claude-sonnet-5-6","name":"Sonnet 5.6","company":"anthropic","color":"#9d7cc4","counts":true,"estimated":false,"days":[[435,103504,1,0.42]]},{"id":"ollama/devstral-small-2:latest","name":"Devstral Small 2","company":"mistral","color":"#e8a317","counts":true,"estimated":false,"days":[[434,59076,25,0]]},{"id":"opencode/deepseek-v4.1-flash-free","name":"DeepSeek V4.1 Flash","company":"deepseek","color":"#5b74f0","counts":true,"estimated":false,"days":[[434,46186,2,0]]},{"id":"claude-haiku-4-5-20251001","name":"Haiku 4.5","company":"anthropic","color":"#4c669a","counts":true,"estimated":false,"days":[[318,20260,1,0.04],[331,20384,1,0.02]]},{"id":"cursor-agent-auto","name":"Auto","company":"cursor","color":"#8b949e","counts":false,"estimated":false,"days":[[222,3337,15,0.03]]}]}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("data").textContent);
+const $ = id => document.getElementById(id), NS = "http://www.w3.org/2000/svg";
+const DAY = 864e5, T0 = Date.parse(D.start + "T12:00:00Z"), LAST = D.length - 1;
+const dayName = (i, o = { day: "numeric", month: "long" }) => new Date(T0 + i * DAY).toLocaleDateString("en-GB", { timeZone: "UTC", ...o });
+const iso = i => new Date(T0 + i * DAY).toISOString().slice(0, 10), idx = s => Math.round((Date.parse(s + "T12:00:00Z") - T0) / DAY);
+const full = v => Math.round(v).toLocaleString("en-US"), plural = (v, w) => `${full(v)} ${w}${v === 1 ? "" : "s"}`;
+const short = v => v >= 1e9 ? (v / 1e9).toFixed(2) + "B" : v >= 1e7 ? Math.round(v / 1e6) + "M" : v >= 1e6 ? (v / 1e6).toFixed(1) + "M" : v >= 1e3 ? Math.round(v / 1e3) + "K" : full(v);
+const count = v => K() ? full(v) : short(v), yearOf = i => dayName(i, { year: "numeric" }) === dayName(LAST, { year: "numeric" }) ? {} : { year: "numeric" };
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const el = (tag, text, props = {}) => Object.assign(document.createElement(tag), { textContent: text ?? "" }, props);
+
+// Every company and model is a "thing" with three daily series: tokens, requests, dollars.
+const things = new Map();
+const empty = () => [0, 1, 2].map(() => new Float64Array(D.length));
+for (const c of D.companies) things.set(c.id, { ...c, kind: "company", s: empty() });
+for (const m of D.models) {
+  const s = empty();
+  for (const [day, ...u] of m.days) u.forEach((v, k) => { s[k][day] += v; things.get(m.company).s[k][day] += v; });
+  things.set(m.id, { ...m, kind: "model", s });
+}
+const list = [...things.values()], companies = list.filter(t => t.kind === "company"), models = list.filter(t => t.kind === "model");
+const add = (t, k, a, b) => { let v = 0; for (let i = a; i <= b; i++) v += t.s[k][i]; return v; };
+
+// --- what is being looked at; the address bar holds it, so back and shared links work ---
+const RANGES = [["7d", "7 days", 7], ["30d", "30 days", 30], ["90d", "90 days", 90], ["all", "All time", D.length]];
+const UNITS = [["tokens", "Tokens"], ["requests", "Requests"]];
+let view = { company: null, model: null, range: "all", unit: null };
+const unit = () => view.unit ?? "tokens", K = () => unit() === "tokens" ? 0 : 1;
+function readHash() {
+  const v = { company: null, model: null, range: "all", unit: null };
+  for (const part of decodeURIComponent(location.hash.slice(1)).split("|")) {
+    const t = things.get(part);
+    if (t?.kind === "company") v.company = t.id;
+    else if (t) { v.model = t.id; v.company = t.company; }
+    else if (RANGES.some(r => r[0] === part)) v.range = part;
+    else if (UNITS.some(u => u[0] === part)) v.unit = part;
+    else if (/^\d{4}-\d\d-\d\d~\d{4}-\d\d-\d\d$/.test(part)) {
+      const [a, b] = part.split("~").map(idx);
+      if (a >= 0 && b <= LAST && a < b) v.range = part;
+    }
+  }
+  return v;
+}
+function go(change) {
+  const v = { ...view, ...change }, parts = [v.model ?? v.company, v.range === "all" ? null : v.range, v.unit === "tokens" ? null : v.unit].filter(Boolean);
+  const hash = parts.length ? "#" + parts.map(encodeURIComponent).join("|") : "#";
+  if (hash === (location.hash || "#")) return;
+  location.hash = hash;
+}
+const firstDay = k => { for (let i = 0; i < LAST - 6; i++) if (inView().some(t => t.s[k][i] > 0)) return i; return Math.max(0, LAST - 6); };
+const bounds = () => { const r = RANGES.find(x => x[0] === view.range); return r ? [r[0] === "all" ? firstDay(K()) : Math.max(0, D.length - r[2]), LAST] : view.range.split("~").map(idx); };
+const inView = () => view.model ? [things.get(view.model)] : view.company ? models.filter(m => m.company === view.company) : companies;
+
+// --- drawing ---
+const svg = $("chart").querySelector("svg"), mk = (tag, attrs, parent = svg) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.append(e); return e; };
+const clip = mk("rect", { y: -50 }, mk("clipPath", { id: "clip" }, mk("defs", {})));
+const gRules = mk("g", {}), gRidges = mk("g", { "clip-path": "url(#clip)" }), gAxis = mk("g", {}), brush = mk("rect", { fill: "currentColor", opacity: .12, visibility: "hidden" }), line = mk("path", { stroke: "currentColor", visibility: "hidden" });
+const nodes = new Map();
+for (const t of list) {
+  const path = mk("path", { fill: t.color, stroke: "var(--bg)", "stroke-width": .8, "stroke-linejoin": "round" }, gRidges), rule = mk("path", { stroke: "var(--rule)" }, gRules);
+  const label = document.createElement(t.kind === "company" || models.filter(m => m.company === t.company).length > 1 ? "button" : "div"), value = el("i");
+  label.append(el("b", t.name), value);
+  if (label.tagName === "BUTTON") label.onclick = () => go(t.kind === "company" ? { company: t.id, model: null } : { model: view.model === t.id ? null : t.id, company: t.company });
+  $("labels").append(label);
+  nodes.set(t.id, { path, rule, label, value });
+}
+let W = 0, X0 = 0, H = 0, rows = [], cur = null, target = null, frame = 0;
+const phone = () => W < 560;
+
+// When a day would be only a few pixels wide, days are added up into weeks and drawn as blocks.
+// Heights use a square root, so a quiet week still shows next to a huge one. The numbers stay exact.
+let bin = 1;
+const block = d => { const e = LAST - Math.floor((LAST - d) / bin) * bin; return [Math.max(target.a, e - bin + 1), Math.min(target.b, e)]; };
+const sumOf = (t, d) => { const [p, q] = block(d); return add(t, K(), p, q); };
+function layout() {
+  W = $("chart").clientWidth; X0 = phone() ? 132 : 210;
+  const [a, b] = bounds();
+  rows = inView().map(t => ({ t, total: add(t, K(), a, b) })).filter(r => r.total > 0).sort((x, y) => y.total - x.total);
+  const solo = rows.length === 1, tall = phone() ? 190 : solo ? 340 : 300, step = phone() ? 32 : 40, top = 46;
+  H = top + tall + Math.max(0, rows.length - 1) * step + 34;
+  let peak = 1; const k = K(), shape = new Map();
+  bin = (W - X0) / (b - a) < 5 ? 7 : 1; target = { a, b };
+  for (const t of list) { const v = new Float64Array(D.length); for (let d = a; d <= b; d++) v[d] = Math.sqrt(sumOf(t, d)); shape.set(t.id, v); }
+  rows.forEach((r, i) => { r.y = top + tall + i * step; for (let d = a; d <= b; d++) peak = Math.max(peak, shape.get(r.t.id)[d]); });
+  target = { a, b, u: k, bin, shape, k: tall / peak, H, big: rows.reduce((s, r) => s + r.total, 0), rows: new Map(rows.map(r => [r.t.id, { y: r.y, o: 1 }])) };
+}
+function paint(s) {
+  const x = d => X0 + (d - s.a) / (s.b - s.a) * (W - X0);
+  svg.setAttribute("height", s.H); svg.setAttribute("viewBox", `0 0 ${W} ${s.H}`);
+  clip.setAttribute("x", X0); clip.setAttribute("width", Math.max(0, W - X0)); clip.setAttribute("height", s.H + 100);
+  const from = Math.max(0, Math.floor(s.a) - 1), to = Math.min(LAST, Math.ceil(s.b) + 1);
+  for (const t of list) {
+    const n = nodes.get(t.id), r = s.rows.get(t.id), on = r && r.o > .01;
+    n.path.style.display = n.rule.style.display = n.label.style.display = on ? "" : "none";
+    if (!on) continue;
+    const v = s.shape.get(t.id), top = i => (r.y - (v[i] ? Math.max(1.5, v[i] * s.k) : 0)).toFixed(1);
+    let d = `M${x(from).toFixed(1)} ${r.y.toFixed(1)}`;
+    if (s.bin === 1) for (let i = from; i <= to; i++) d += `L${x(i).toFixed(1)} ${top(i)}`;
+    else for (let e = LAST - Math.floor((LAST - from) / 7) * 7; e - 6 <= to; e += 7) { const i = Math.min(e, to), l = x(e - 6.5), w = x(e + .5) - 1; d += `H${l.toFixed(1)}V${top(i)}H${w.toFixed(1)}V${r.y.toFixed(1)}`; }
+    n.path.setAttribute("d", d + `V${r.y.toFixed(1)}Z`); n.path.style.opacity = r.o;
+    n.rule.setAttribute("d", `M${X0} ${r.y.toFixed(1)}H${W}`); n.rule.style.opacity = r.o;
+    n.label.style.top = r.y + "px"; n.label.style.opacity = r.o;
+  }
+  $("big").textContent = count(s.big);
+}
+function axis() {
+  gAxis.replaceChildren();
+  if (!rows.length) return;
+  const { a, b } = target, per = (W - X0) / (b - a), y = H - 8, need = phone() ? 46 : 62;
+  const put = (i, text) => { const px = X0 + (i - a) * per; if (px > W - 26 && i !== b) return; mk("text", { x: px, y, "text-anchor": i === b ? "end" : i === a ? "start" : "middle" }, gAxis).textContent = text; };
+  const step = [1, 2, 7, 14].find(n => n * per >= need);
+  if (step) { for (let i = b; i >= a; i -= step) if (i === b || (X0 + (i - a) * per) < W - need * .9) put(i, dayName(i, { day: "numeric", month: "short" })); return; }
+  let prev = -Infinity;
+  for (let i = a; i <= b; i++) if (new Date(T0 + i * DAY).getUTCDate() === 1) { const px = X0 + (i - a) * per; if (px - prev >= (phone() ? 34 : 40) && px < W - 70) { put(i, new Date(T0 + i * DAY).getUTCMonth() ? dayName(i, { month: "short" }).slice(0, 3) : dayName(i, { year: "numeric" })); prev = px; } }
+  put(b, dayName(b, { day: "numeric", month: "short" }));
+}
+function words() {
+  const [a, b] = bounds(), who = view.model ? things.get(view.model) : view.company ? things.get(view.company) : null;
+  const src = who ? [who] : companies, tot = k => src.reduce((s, t) => s + add(t, k, a, b), 0);
+  let best = a, high = -1;
+  for (let i = a; i <= b; i++) { const v = src.reduce((s, t) => s + t.s[K()][i], 0); if (v > high) { high = v; best = i; } }
+  const used = !who ? models.filter(m => m.counts && add(m, K(), a, b) > 0).length : who.kind === "company" ? models.filter(m => m.company === who.id && m.counts && add(m, K(), a, b) > 0).length : 0;
+  const when = `${dayName(a, { day: "numeric", month: "short", ...yearOf(a) })} to ${dayName(b, { day: "numeric", month: "short", year: "numeric" })}`;
+  const guess = models.some(m => m.estimated && (!who || who.id === m.id || who.id === m.company) && add(m, 1, a, b) > 0);
+  const about = $("about"), usd = tot(2);
+  about.textContent = `${unit()}${used > 1 ? ` through ${used} ${who ? who.name + " " : ""}models` : who ? ` through ${who.name}` : ""}, ${when}. `;
+  if (high > 0) about.append(el("span", `${K() ? short(tot(0)) + " tokens" : plural(tot(1), "request")}${guess && who ? "" : `, ${usd >= 1 ? "$" + full(usd) : "under $1"} if i paid API prices`}. busiest day was ${dayName(best, { day: "numeric", month: "long", ...yearOf(best) })} with ${count(high)}.`));
+  if (guess && high > 0) about.append(el("span", ` google doesn't export gemini's token counts, so those are estimated from the messages and uploads${who ? " and have no price" : " and left out of the price"}.`));
+
+  const path = $("path"); path.replaceChildren();
+  const crumb = (text, change) => { const c = change ? el("button", text, { onclick: () => go(change) }) : el("span", text); path.append(c, " "); };
+  const profile = el("a", "N00B", { href: "https://github.com/N00BN00BN00B" }); path.append(profile, " / ");
+  if (!who) crumb("AI usage");
+  else { crumb("AI usage", { company: null, model: null }); path.append("/ "); const c = things.get(view.company); if (view.model) { crumb(c.name, { model: null }); path.append("/ "); crumb(who.name); } else crumb(c.name); }
+
+  for (const c of $("companies").children) c.setAttribute("aria-pressed", String((c.dataset.id || null) === view.company));
+  for (const r of $("ranges").children) r.setAttribute("aria-pressed", String(r.dataset.id === view.range));
+  for (const u of $("units").children) u.setAttribute("aria-pressed", String(u.dataset.id === unit()));
+  $("none").hidden = rows.length > 0;
+  $("none").textContent = `nothing${who ? " from " + who.name : ""} between ${dayName(a)} and ${dayName(b)}.`;
+  const drill = view.model ? "" : view.company ? "click a model to see it alone. " : "click a company to see its models. ";
+  $("hint").textContent = (bin > 1 ? "each block is a week. " : "") + "heights are softened so small days still show. " + drill + (matchMedia("(hover:hover)").matches ? "drag across the graph to zoom in on those days." : "touch the graph to read the numbers.") + ` updated ${dayName(LAST)}${D.gemini < LAST ? `, gemini up to ${dayName(D.gemini)}` : ""}.`;
+  svg.style.color = "var(--fg)";
+}
+function values(day) {
+  for (const r of rows) nodes.get(r.t.id).value.textContent = count(day == null ? r.total : sumOf(r.t, day));
+}
+function update(first) {
+  unhover(); layout(); words(); axis(); values();
+  if (!rows.length) target.H = 300;
+  cancelAnimationFrame(frame);
+  // Rows that are new open out of the row they belong to; rows that leave fold back into it.
+  const old = cur ? { ...cur, big: cur.u === target.u ? cur.big : 0, k: cur.u === target.u && cur.bin === target.bin ? cur.k : 0 } : { ...target, k: 0, big: 0, rows: target.rows }, home = id => { const t = things.get(id); return old.rows.get(t.company)?.y ?? target.rows.get(t.company)?.y ?? target.H - 34; };
+  const ids = new Set([...old.rows.keys(), ...target.rows.keys()]);
+  const from = new Map([...ids].map(id => [id, old.rows.get(id) ?? { y: home(id), o: 0 }])), to = new Map([...ids].map(id => [id, target.rows.get(id) ?? { y: home(id), o: 0 }]));
+  const goal = target, ms = calm.matches ? 0 : first ? 1100 : 520; let t0 = 0;
+  const tick = now => {
+    t0 ||= now;
+    const p = ms ? Math.min(1, (now - t0) / ms) : 1, e = 1 - (1 - p) ** 4, mix = (u, v) => u + (v - u) * e;
+    cur = p === 1 ? goal : { a: mix(old.a, goal.a), b: mix(old.b, goal.b), u: goal.u, bin: goal.bin, shape: goal.shape, k: mix(old.k, goal.k), H: mix(old.H, goal.H), big: mix(old.big, goal.big), rows: new Map([...ids].map(id => [id, { y: mix(from.get(id).y, to.get(id).y), o: mix(from.get(id).o, to.get(id).o) }])) };
+    paint(cur);
+    if (p < 1) frame = requestAnimationFrame(tick);
+  };
+  if (ms) frame = requestAnimationFrame(tick); else tick(1);
+}
+
+// --- pointing at a day, dragging a range ---
+let down = null;
+const dayAt = e => { const x = e.clientX - $("chart").getBoundingClientRect().left; return Math.max(target.a, Math.min(target.b, Math.round(target.a + (x - X0) / (W - X0) * (target.b - target.a)))); };
+const xOf = d => X0 + (d - target.a) / (target.b - target.a) * (W - X0);
+function unhover() { line.setAttribute("visibility", "hidden"); $("tip").hidden = true; brush.setAttribute("visibility", "hidden"); down = null; }
+function hover(d) {
+  const x = Math.min(W, xOf((block(d)[0] + block(d)[1]) / 2)), tip = $("tip"), sum = rows.reduce((s, r) => s + sumOf(r.t, d), 0), [p, q] = block(d);
+  line.setAttribute("d", `M${x} 28V${H - 30}`); line.setAttribute("visibility", "visible");
+  tip.replaceChildren(el("b", count(sum)), " ", el("span", p === q ? dayName(d, { weekday: "short", day: "numeric", month: "short", ...yearOf(d) }) : `${dayName(p, { day: "numeric", month: "short" })} to ${dayName(q, { day: "numeric", month: "short", ...yearOf(q) })}`)); tip.hidden = false;
+  tip.style.left = Math.max(X0 - 8, Math.min(W - tip.offsetWidth, x - tip.offsetWidth / 2)) + "px";
+  values(d);
+}
+$("chart").addEventListener("pointermove", e => {
+  if (!rows.length) return;
+  const x = e.clientX - $("chart").getBoundingClientRect().left;
+  if (x < X0 - 10 && down == null) { unhover(); values(); return; }
+  const d = dayAt(e); hover(d);
+  if (down != null && d !== down) { const [l, r] = [Math.min(d, down), Math.max(d, down)].map(xOf); for (const [k, v] of Object.entries({ x: l, width: r - l, y: 28, height: H - 58, visibility: "visible" })) brush.setAttribute(k, v); }
+  else brush.setAttribute("visibility", "hidden");
+});
+$("chart").addEventListener("pointerdown", e => {
+  if (!rows.length || e.button || e.target.closest("button") || e.clientX - $("chart").getBoundingClientRect().left < X0 - 10) return;
+  if (e.pointerType === "mouse") { down = dayAt(e); $("chart").setPointerCapture(e.pointerId); }
+  hover(dayAt(e));
+});
+$("chart").addEventListener("pointerup", e => {
+  if (down == null) return;
+  const a = Math.min(down, dayAt(e)), b = Math.max(down, dayAt(e)); down = null; brush.setAttribute("visibility", "hidden");
+  if (b - a >= 2) go({ range: `${iso(a)}~${iso(b)}` });
+});
+for (const n of ["pointerleave", "pointercancel"]) $("chart").addEventListener(n, () => { unhover(); values(); });
+addEventListener("keydown", e => { if (e.key !== "Escape") return; if (down != null) { unhover(); values(); } else if (view.model) go({ model: null }); else if (view.company) go({ company: null }); else go({ range: "all" }); });
+
+// --- buttons ---
+const pick = (id, name, color, logo) => {
+  const b = el("button", null, { type: "button" }); b.dataset.id = id;
+  if (color) b.style.setProperty("--c", color);
+  if (logo) { const s = mk("svg", { viewBox: "0 0 24 24", "fill-rule": "evenodd", "aria-hidden": "true" }, b); for (const d of logo) mk("path", { d }, s); }
+  b.append(el("span", name)); return b;
+};
+$("companies").append(pick("", "All companies"), ...companies.map(c => pick(c.id, c.name, c.color, c.logo)));
+$("ranges").append(...RANGES.map(([id, name]) => pick(id, name)));
+$("units").append(...UNITS.map(([id, name]) => pick(id, name)));
+$("units").onclick = e => { const b = e.target.closest("button"); if (b) go({ unit: b.dataset.id }); };
+$("companies").onclick = e => { const b = e.target.closest("button"); if (b) go({ company: b.dataset.id || null, model: null }); };
+$("ranges").onclick = e => { const b = e.target.closest("button"); if (b) go({ range: b.dataset.id }); };
+addEventListener("hashchange", () => { view = readHash(); update(); });
+let width = 0;
+new ResizeObserver(() => { const w = $("chart").clientWidth; if (w === width) return; const first = !width; width = w; if (first) { view = readHash(); update(true); } else { cancelAnimationFrame(frame); unhover(); layout(); words(); axis(); values(); cur = target; if (!rows.length) target.H = 300; paint(cur); } }).observe($("chart"));
+</script>
+</body>
+</html>

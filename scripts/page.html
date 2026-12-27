@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>N00B's AI usage</title>
+<meta name="description" content="Every AI token I've used, by company, model and day.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M0 14 4 8l3 3 4-9 5 12z' fill='%23f2703a'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mute:#59636e;--rule:#d1d9e0;--soft:#f3f5f7}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#f0f6fc;--mute:#9198a1;--rule:#30363d;--soft:#1a2029}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1180px;margin:0 auto;padding:28px 28px 40px}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+button:focus-visible,a:focus-visible{outline:2px solid #f2703a;outline-offset:3px}
+.path{min-height:24px;color:var(--mute);font-size:15px}
+.path button,.path a{color:var(--mute);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--rule)}
+.path button:hover,.path a:hover{color:var(--fg)}
+h1{margin:10px 0 0;font-size:clamp(54px,8vw,84px);line-height:1;letter-spacing:-.045em;font-weight:700}
+.about{margin:10px 0 0;font-size:18px;max-width:46em}
+.about span{color:var(--mute)}
+.bar{display:flex;flex-wrap:wrap;gap:0 28px;justify-content:space-between;margin:18px 0 0;border-bottom:1px solid var(--rule)}
+.pick{display:flex;gap:4px;margin-bottom:-1px;overflow-x:auto;scrollbar-width:none}
+.pick::-webkit-scrollbar{display:none}
+.pick button{display:flex;align-items:center;gap:8px;padding:10px;white-space:nowrap;color:var(--mute);border-bottom:2px solid transparent}
+.pick button:first-child{padding-left:0}
+#companies{flex-basis:100%}
+.pick button:hover{color:var(--fg)}
+.pick button[aria-pressed=true]{color:var(--fg);border-color:var(--c,var(--fg))}
+.pick svg{width:20px;height:20px;fill:currentColor;flex:none}
+.pick button[aria-pressed=true] svg{fill:var(--c,currentColor)}
+#chart{position:relative;margin-top:4px;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:crosshair}
+#chart>svg{display:block;width:100%;overflow:visible}
+#chart text{fill:var(--mute);font-size:13px}
+#labels button,#labels div{position:absolute;left:0;transform:translateY(-100%);white-space:nowrap;font-size:15px;line-height:20px;padding:4px 0 1px}
+#labels button:hover b{text-decoration:underline;text-underline-offset:3px}
+#labels b{font-weight:500}
+#labels i{font-style:normal;color:var(--mute);margin-left:7px}
+#tip{position:absolute;top:0;pointer-events:none;white-space:nowrap;font-size:14px;line-height:19px;background:var(--bg);padding:2px 8px}
+#tip span{color:var(--mute)}
+#none{position:absolute;left:0;right:0;top:40%;text-align:center;color:var(--mute)}
+.hint{margin:18px 0 0;color:var(--mute);font-size:14px}
+[hidden]{display:none!important}
+@media (max-width:640px){main{padding:20px 16px 32px}.about{font-size:16px}.pick button{padding:10px 8px}#labels button,#labels div{font-size:13.5px}}
+</style>
+</head>
+<body>
+<main>
+  <nav class="path" id="path" aria-label="Where you are"></nav>
+  <h1 id="big"></h1>
+  <p class="about" id="about" aria-live="polite"></p>
+  <div class="bar">
+    <div class="pick" id="companies" role="group" aria-label="Company"></div>
+    <div class="pick" id="ranges" role="group" aria-label="Time frame"></div>
+    <div class="pick" id="units" role="group" aria-label="What to count"></div>
+  </div>
+  <div id="chart"><svg aria-hidden="true"></svg><div id="labels"></div><div id="tip" hidden></div><p id="none" hidden></p></div>
+  <p class="hint" id="hint"></p>
+</main>
+<noscript><p style="padding:28px">This page needs JavaScript. The same graph is on my GitHub profile.</p></noscript>
+<script id="data" type="application/json">/*DATA*/</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("data").textContent);
+const $ = id => document.getElementById(id), NS = "http://www.w3.org/2000/svg";
+const DAY = 864e5, T0 = Date.parse(D.start + "T12:00:00Z"), LAST = D.length - 1;
+const dayName = (i, o = { day: "numeric", month: "long" }) => new Date(T0 + i * DAY).toLocaleDateString("en-GB", { timeZone: "UTC", ...o });
+const iso = i => new Date(T0 + i * DAY).toISOString().slice(0, 10), idx = s => Math.round((Date.parse(s + "T12:00:00Z") - T0) / DAY);
+const full = v => Math.round(v).toLocaleString("en-US"), plural = (v, w) => `${full(v)} ${w}${v === 1 ? "" : "s"}`;
+const short = v => v >= 1e9 ? (v / 1e9).toFixed(2) + "B" : v >= 1e7 ? Math.round(v / 1e6) + "M" : v >= 1e6 ? (v / 1e6).toFixed(1) + "M" : v >= 1e3 ? Math.round(v / 1e3) + "K" : full(v);
+const count = v => K() ? full(v) : short(v), yearOf = i => dayName(i, { year: "numeric" }) === dayName(LAST, { year: "numeric" }) ? {} : { year: "numeric" };
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const el = (tag, text, props = {}) => Object.assign(document.createElement(tag), { textContent: text ?? "" }, props);
+
+// Every company and model is a "thing" with three daily series: tokens, requests, dollars.
+const things = new Map();
+const empty = () => [0, 1, 2].map(() => new Float64Array(D.length));
+for (const c of D.companies) things.set(c.id, { ...c, kind: "company", s: empty() });
+for (const m of D.models) {
+  const s = empty();
+  for (const [day, ...u] of m.days) u.forEach((v, k) => { s[k][day] += v; things.get(m.company).s[k][day] += v; });
+  things.set(m.id, { ...m, kind: "model", s });
+}
+const list = [...things.values()], companies = list.filter(t => t.kind === "company"), models = list.filter(t => t.kind === "model");
+const add = (t, k, a, b) => { let v = 0; for (let i = a; i <= b; i++) v += t.s[k][i]; return v; };
+
+// --- what is being looked at; the address bar holds it, so back and shared links work ---
+const RANGES = [["7d", "7 days", 7], ["30d", "30 days", 30], ["90d", "90 days", 90], ["all", "All time", D.length]];
+const UNITS = [["tokens", "Tokens"], ["requests", "Requests"]];
+let view = { company: null, model: null, range: "all", unit: null };
+const unit = () => view.unit ?? "tokens", K = () => unit() === "tokens" ? 0 : 1;
+function readHash() {
+  const v = { company: null, model: null, range: "all", unit: null };
+  for (const part of decodeURIComponent(location.hash.slice(1)).split("|")) {
+    const t = things.get(part);
+    if (t?.kind === "company") v.company = t.id;
+    else if (t) { v.model = t.id; v.company = t.company; }
+    else if (RANGES.some(r => r[0] === part)) v.range = part;
+    else if (UNITS.some(u => u[0] === part)) v.unit = part;
+    else if (/^\d{4}-\d\d-\d\d~\d{4}-\d\d-\d\d$/.test(part)) {
+      const [a, b] = part.split("~").map(idx);
+      if (a >= 0 && b <= LAST && a < b) v.range = part;
+    }
+  }
+  return v;
+}
+function go(change) {
+  const v = { ...view, ...change }, parts = [v.model ?? v.company, v.range === "all" ? null : v.range, v.unit === "tokens" ? null : v.unit].filter(Boolean);
+  const hash = parts.length ? "#" + parts.map(encodeURIComponent).join("|") : "#";
+  if (hash === (location.hash || "#")) return;
+  location.hash = hash;
+}
+const firstDay = k => { for (let i = 0; i < LAST - 6; i++) if (inView().some(t => t.s[k][i] > 0)) return i; return Math.max(0, LAST - 6); };
+const bounds = () => { const r = RANGES.find(x => x[0] === view.range); return r ? [r[0] === "all" ? firstDay(K()) : Math.max(0, D.length - r[2]), LAST] : view.range.split("~").map(idx); };
+const inView = () => view.model ? [things.get(view.model)] : view.company ? models.filter(m => m.company === view.company) : companies;
+
+// --- drawing ---
+const svg = $("chart").querySelector("svg"), mk = (tag, attrs, parent = svg) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.append(e); return e; };
+const clip = mk("rect", { y: -50 }, mk("clipPath", { id: "clip" }, mk("defs", {})));
+const gRules = mk("g", {}), gRidges = mk("g", { "clip-path": "url(#clip)" }), gAxis = mk("g", {}), brush = mk("rect", { fill: "currentColor", opacity: .12, visibility: "hidden" }), line = mk("path", { stroke: "currentColor", visibility: "hidden" });
+const nodes = new Map();
+for (const t of list) {
+  const path = mk("path", { fill: t.color, stroke: "var(--bg)", "stroke-width": .8, "stroke-linejoin": "round" }, gRidges), rule = mk("path", { stroke: "var(--rule)" }, gRules);
+  const label = document.createElement(t.kind === "company" || models.filter(m => m.company === t.company).length > 1 ? "button" : "div"), value = el("i");
+  label.append(el("b", t.name), value);
+  if (label.tagName === "BUTTON") label.onclick = () => go(t.kind === "company" ? { company: t.id, model: null } : { model: view.model === t.id ? null : t.id, company: t.company });
+  $("labels").append(label);
+  nodes.set(t.id, { path, rule, label, value });
+}
+let W = 0, X0 = 0, H = 0, rows = [], cur = null, target = null, frame = 0;
+const phone = () => W < 560;
+
+// When a day would be only a few pixels wide, days are added up into weeks and drawn as blocks.
+// Heights use a square root, so a quiet week still shows next to a huge one. The numbers stay exact.
+let bin = 1;
+const block = d => { const e = LAST - Math.floor((LAST - d) / bin) * bin; return [Math.max(target.a, e - bin + 1), Math.min(target.b, e)]; };
+const sumOf = (t, d) => { const [p, q] = block(d); return add(t, K(), p, q); };
+function layout() {
+  W = $("chart").clientWidth; X0 = phone() ? 132 : 210;
+  const [a, b] = bounds();
+  rows = inView().map(t => ({ t, total: add(t, K(), a, b) })).filter(r => r.total > 0).sort((x, y) => y.total - x.total);
+  const solo = rows.length === 1, tall = phone() ? 190 : solo ? 340 : 300, step = phone() ? 32 : 40, top = 46;
+  H = top + tall + Math.max(0, rows.length - 1) * step + 34;
+  let peak = 1; const k = K(), shape = new Map();
+  bin = (W - X0) / (b - a) < 5 ? 7 : 1; target = { a, b };
+  for (const t of list) { const v = new Float64Array(D.length); for (let d = a; d <= b; d++) v[d] = Math.sqrt(sumOf(t, d)); shape.set(t.id, v); }
+  rows.forEach((r, i) => { r.y = top + tall + i * step; for (let d = a; d <= b; d++) peak = Math.max(peak, shape.get(r.t.id)[d]); });
+  target = { a, b, u: k, bin, shape, k: tall / peak, H, big: rows.reduce((s, r) => s + r.total, 0), rows: new Map(rows.map(r => [r.t.id, { y: r.y, o: 1 }])) };
+}
+function paint(s) {
+  const x = d => X0 + (d - s.a) / (s.b - s.a) * (W - X0);
+  svg.setAttribute("height", s.H); svg.setAttribute("viewBox", `0 0 ${W} ${s.H}`);
+  clip.setAttribute("x", X0); clip.setAttribute("width", Math.max(0, W - X0)); clip.setAttribute("height", s.H + 100);
+  const from = Math.max(0, Math.floor(s.a) - 1), to = Math.min(LAST, Math.ceil(s.b) + 1);
+  for (const t of list) {
+    const n = nodes.get(t.id), r = s.rows.get(t.id), on = r && r.o > .01;
+    n.path.style.display = n.rule.style.display = n.label.style.display = on ? "" : "none";
+    if (!on) continue;
+    const v = s.shape.get(t.id), top = i => (r.y - (v[i] ? Math.max(1.5, v[i] * s.k) : 0)).toFixed(1);
+    let d = `M${x(from).toFixed(1)} ${r.y.toFixed(1)}`;
+    if (s.bin === 1) for (let i = from; i <= to; i++) d += `L${x(i).toFixed(1)} ${top(i)}`;
+    else for (let e = LAST - Math.floor((LAST - from) / 7) * 7; e - 6 <= to; e += 7) { const i = Math.min(e, to), l = x(e - 6.5), w = x(e + .5) - 1; d += `H${l.toFixed(1)}V${top(i)}H${w.toFixed(1)}V${r.y.toFixed(1)}`; }
+    n.path.setAttribute("d", d + `V${r.y.toFixed(1)}Z`); n.path.style.opacity = r.o;
+    n.rule.setAttribute("d", `M${X0} ${r.y.toFixed(1)}H${W}`); n.rule.style.opacity = r.o;
+    n.label.style.top = r.y + "px"; n.label.style.opacity = r.o;
+  }
+  $("big").textContent = count(s.big);
+}
+function axis() {
+  gAxis.replaceChildren();
+  if (!rows.length) return;
+  const { a, b } = target, per = (W - X0) / (b - a), y = H - 8, need = phone() ? 46 : 62;
+  const put = (i, text) => { const px = X0 + (i - a) * per; if (px > W - 26 && i !== b) return; mk("text", { x: px, y, "text-anchor": i === b ? "end" : i === a ? "start" : "middle" }, gAxis).textContent = text; };
+  const step = [1, 2, 7, 14].find(n => n * per >= need);
+  if (step) { for (let i = b; i >= a; i -= step) if (i === b || (X0 + (i - a) * per) < W - need * .9) put(i, dayName(i, { day: "numeric", month: "short" })); return; }
+  let prev = -Infinity;
+  for (let i = a; i <= b; i++) if (new Date(T0 + i * DAY).getUTCDate() === 1) { const px = X0 + (i - a) * per; if (px - prev >= (phone() ? 34 : 40) && px < W - 70) { put(i, new Date(T0 + i * DAY).getUTCMonth() ? dayName(i, { month: "short" }).slice(0, 3) : dayName(i, { year: "numeric" })); prev = px; } }
+  put(b, dayName(b, { day: "numeric", month: "short" }));
+}
+function words() {
+  const [a, b] = bounds(), who = view.model ? things.get(view.model) : view.company ? things.get(view.company) : null;
+  const src = who ? [who] : companies, tot = k => src.reduce((s, t) => s + add(t, k, a, b), 0);
+  let best = a, high = -1;
+  for (let i = a; i <= b; i++) { const v = src.reduce((s, t) => s + t.s[K()][i], 0); if (v > high) { high = v; best = i; } }
+  const used = !who ? models.filter(m => m.counts && add(m, K(), a, b) > 0).length : who.kind === "company" ? models.filter(m => m.company === who.id && m.counts && add(m, K(), a, b) > 0).length : 0;
+  const when = `${dayName(a, { day: "numeric", month: "short", ...yearOf(a) })} to ${dayName(b, { day: "numeric", month: "short", year: "numeric" })}`;
+  const guess = models.some(m => m.estimated && (!who || who.id === m.id || who.id === m.company) && add(m, 1, a, b) > 0);
+  const about = $("about"), usd = tot(2);
+  about.textContent = `${unit()}${used > 1 ? ` through ${used} ${who ? who.name + " " : ""}models` : who ? ` through ${who.name}` : ""}, ${when}. `;
+  if (high > 0) about.append(el("span", `${K() ? short(tot(0)) + " tokens" : plural(tot(1), "request")}${guess && who ? "" : `, ${usd >= 1 ? "$" + full(usd) : "under $1"} if i paid API prices`}. busiest day was ${dayName(best, { day: "numeric", month: "long", ...yearOf(best) })} with ${count(high)}.`));
+  if (guess && high > 0) about.append(el("span", ` google doesn't export gemini's token counts, so those are estimated from the messages and uploads${who ? " and have no price" : " and left out of the price"}.`));
+
+  const path = $("path"); path.replaceChildren();
+  const crumb = (text, change) => { const c = change ? el("button", text, { onclick: () => go(change) }) : el("span", text); path.append(c, " "); };
+  const profile = el("a", "N00B", { href: "https://github.com/N00BN00BN00B" }); path.append(profile, " / ");
+  if (!who) crumb("AI usage");
+  else { crumb("AI usage", { company: null, model: null }); path.append("/ "); const c = things.get(view.company); if (view.model) { crumb(c.name, { model: null }); path.append("/ "); crumb(who.name); } else crumb(c.name); }
+
+  for (const c of $("companies").children) c.setAttribute("aria-pressed", String((c.dataset.id || null) === view.company));
+  for (const r of $("ranges").children) r.setAttribute("aria-pressed", String(r.dataset.id === view.range));
+  for (const u of $("units").children) u.setAttribute("aria-pressed", String(u.dataset.id === unit()));
+  $("none").hidden = rows.length > 0;
+  $("none").textContent = `nothing${who ? " from " + who.name : ""} between ${dayName(a)} and ${dayName(b)}.`;
+  const drill = view.model ? "" : view.company ? "click a model to see it alone. " : "click a company to see its models. ";
+  $("hint").textContent = (bin > 1 ? "each block is a week. " : "") + "heights are softened so small days still show. " + drill + (matchMedia("(hover:hover)").matches ? "drag across the graph to zoom in on those days." : "touch the graph to read the numbers.") + ` updated ${dayName(LAST)}${D.gemini < LAST ? `, gemini up to ${dayName(D.gemini)}` : ""}.`;
+  svg.style.color = "var(--fg)";
+}
+function values(day) {
+  for (const r of rows) nodes.get(r.t.id).value.textContent = count(day == null ? r.total : sumOf(r.t, day));
+}
+function update(first) {
+  unhover(); layout(); words(); axis(); values();
+  if (!rows.length) target.H = 300;
+  cancelAnimationFrame(frame);
+  // Rows that are new open out of the row they belong to; rows that leave fold back into it.
+  const old = cur ? { ...cur, big: cur.u === target.u ? cur.big : 0, k: cur.u === target.u && cur.bin === target.bin ? cur.k : 0 } : { ...target, k: 0, big: 0, rows: target.rows }, home = id => { const t = things.get(id); return old.rows.get(t.company)?.y ?? target.rows.get(t.company)?.y ?? target.H - 34; };
+  const ids = new Set([...old.rows.keys(), ...target.rows.keys()]);
+  const from = new Map([...ids].map(id => [id, old.rows.get(id) ?? { y: home(id), o: 0 }])), to = new Map([...ids].map(id => [id, target.rows.get(id) ?? { y: home(id), o: 0 }]));
+  const goal = target, ms = calm.matches ? 0 : first ? 1100 : 520; let t0 = 0;
+  const tick = now => {
+    t0 ||= now;
+    const p = ms ? Math.min(1, (now - t0) / ms) : 1, e = 1 - (1 - p) ** 4, mix = (u, v) => u + (v - u) * e;
+    cur = p === 1 ? goal : { a: mix(old.a, goal.a), b: mix(old.b, goal.b), u: goal.u, bin: goal.bin, shape: goal.shape, k: mix(old.k, goal.k), H: mix(old.H, goal.H), big: mix(old.big, goal.big), rows: new Map([...ids].map(id => [id, { y: mix(from.get(id).y, to.get(id).y), o: mix(from.get(id).o, to.get(id).o) }])) };
+    paint(cur);
+    if (p < 1) frame = requestAnimationFrame(tick);
+  };
+  if (ms) frame = requestAnimationFrame(tick); else tick(1);
+}
+
+// --- pointing at a day, dragging a range ---
+let down = null;
+const dayAt = e => { const x = e.clientX - $("chart").getBoundingClientRect().left; return Math.max(target.a, Math.min(target.b, Math.round(target.a + (x - X0) / (W - X0) * (target.b - target.a)))); };
+const xOf = d => X0 + (d - target.a) / (target.b - target.a) * (W - X0);
+function unhover() { line.setAttribute("visibility", "hidden"); $("tip").hidden = true; brush.setAttribute("visibility", "hidden"); down = null; }
+function hover(d) {
+  const x = Math.min(W, xOf((block(d)[0] + block(d)[1]) / 2)), tip = $("tip"), sum = rows.reduce((s, r) => s + sumOf(r.t, d), 0), [p, q] = block(d);
+  line.setAttribute("d", `M${x} 28V${H - 30}`); line.setAttribute("visibility", "visible");
+  tip.replaceChildren(el("b", count(sum)), " ", el("span", p === q ? dayName(d, { weekday: "short", day: "numeric", month: "short", ...yearOf(d) }) : `${dayName(p, { day: "numeric", month: "short" })} to ${dayName(q, { day: "numeric", month: "short", ...yearOf(q) })}`)); tip.hidden = false;
+  tip.style.left = Math.max(X0 - 8, Math.min(W - tip.offsetWidth, x - tip.offsetWidth / 2)) + "px";
+  values(d);
+}
+$("chart").addEventListener("pointermove", e => {
+  if (!rows.length) return;
+  const x = e.clientX - $("chart").getBoundingClientRect().left;
+  if (x < X0 - 10 && down == null) { unhover(); values(); return; }
+  const d = dayAt(e); hover(d);
+  if (down != null && d !== down) { const [l, r] = [Math.min(d, down), Math.max(d, down)].map(xOf); for (const [k, v] of Object.entries({ x: l, width: r - l, y: 28, height: H - 58, visibility: "visible" })) brush.setAttribute(k, v); }
+  else brush.setAttribute("visibility", "hidden");
+});
+$("chart").addEventListener("pointerdown", e => {
+  if (!rows.length || e.button || e.target.closest("button") || e.clientX - $("chart").getBoundingClientRect().left < X0 - 10) return;
+  if (e.pointerType === "mouse") { down = dayAt(e); $("chart").setPointerCapture(e.pointerId); }
+  hover(dayAt(e));
+});
+$("chart").addEventListener("pointerup", e => {
+  if (down == null) return;
+  const a = Math.min(down, dayAt(e)), b = Math.max(down, dayAt(e)); down = null; brush.setAttribute("visibility", "hidden");
+  if (b - a >= 2) go({ range: `${iso(a)}~${iso(b)}` });
+});
+for (const n of ["pointerleave", "pointercancel"]) $("chart").addEventListener(n, () => { unhover(); values(); });
+addEventListener("keydown", e => { if (e.key !== "Escape") return; if (down != null) { unhover(); values(); } else if (view.model) go({ model: null }); else if (view.company) go({ company: null }); else go({ range: "all" }); });
+
+// --- buttons ---
+const pick = (id, name, color, logo) => {
+  const b = el("button", null, { type: "button" }); b.dataset.id = id;
+  if (color) b.style.setProperty("--c", color);
+  if (logo) { const s = mk("svg", { viewBox: "0 0 24 24", "fill-rule": "evenodd", "aria-hidden": "true" }, b); for (const d of logo) mk("path", { d }, s); }
+  b.append(el("span", name)); return b;
+};
+$("companies").append(pick("", "All companies"), ...companies.map(c => pick(c.id, c.name, c.color, c.logo)));
+$("ranges").append(...RANGES.map(([id, name]) => pick(id, name)));
+$("units").append(...UNITS.map(([id, name]) => pick(id, name)));
+$("units").onclick = e => { const b = e.target.closest("button"); if (b) go({ unit: b.dataset.id }); };
+$("companies").onclick = e => { const b = e.target.closest("button"); if (b) go({ company: b.dataset.id || null, model: null }); };
+$("ranges").onclick = e => { const b = e.target.closest("button"); if (b) go({ range: b.dataset.id }); };
+addEventListener("hashchange", () => { view = readHash(); update(); });
+let width = 0;
+new ResizeObserver(() => { const w = $("chart").clientWidth; if (w === width) return; const first = !width; width = w; if (first) { view = readHash(); update(true); } else { cancelAnimationFrame(frame); unhover(); layout(); words(); axis(); values(); cur = target; if (!rows.length) target.H = 300; paint(cur); } }).observe($("chart"));
+</script>
+</body>
+</html>
