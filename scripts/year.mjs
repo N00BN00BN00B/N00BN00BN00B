@@ -5,7 +5,7 @@ import { load } from "./lib.mjs";
 
 const { updated, models, modelCount, tools, days } = load();
 const W = 724, X0 = 138, FIRST = 292, STEP = 33, TALL = 268, PLAY = 6, FRAMES = 90;
-const START = "2026-06-01"; // real daily use starts here; earlier tokens only count in the totals
+const START = "2026-03-01"; // the first month with tokens worth drawing
 const THEMES = {
   light: { bg: "#ffffff", fg: "#1f2328", mute: "#59636e", rule: "#d1d9e0" },
   dark: { bg: "#0d1117", fg: "#f0f6fc", mute: "#9198a1", rule: "#30363d" },

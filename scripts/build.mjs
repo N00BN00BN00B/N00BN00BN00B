@@ -22,7 +22,7 @@ mkdirSync(at("docs"), { recursive: true });
 writeFileSync(at("docs/index.html"), readFileSync(at("scripts/page.html"), "utf8").replace("/*DATA*/", () => JSON.stringify(data).replaceAll("<", "\\u003c")));
 
 // --- one still graph per company and time frame, for the README fold-outs ---
-const since = c => c.id === "google" ? days.find(d => models.some(m => m.company === c.id && d.by[m.id])).date : "2026-06-01";
+const since = c => c.id !== "anthropic" ? days.find(d => models.some(m => m.company === c.id && d.by[m.id])).date : "2026-06-01";
 const ranges = c => ({ "7d": 7, "30d": 30, all: Math.round((time(updated) - time(since(c))) / DAY) + 1 });
 function fold(company, count, t) {
   const W = 724, X0 = 150, TALL = 150, STEP = 30, first = time(updated) - (count - 1) * DAY;
@@ -32,7 +32,7 @@ function fold(company, count, t) {
     for (const d of days) if (d.by[m.id] && at(d) >= 0) daily[at(d)] += d.by[m.id][0];
     return { ...m, daily, total: sum(daily) };
   }).filter(r => r.total > 0).sort((a, b) => b.total - a.total);
-  const head = `<text x="0" y="24" font-size="22" font-weight="700" fill="${t.fg}">${rows.some(r => r.estimated) ? "about " : ""}${short(sum(rows.map(r => r.total)))}<tspan font-size="14" font-weight="400" fill="${t.mute}">  ${count > 31 ? `since ${date(time(since(company)), company.id === "google" ? { month: "long", year: "numeric" } : { month: "long" })}, by week` : `last ${count} days`}</tspan></text>`;
+  const head = `<text x="0" y="24" font-size="22" font-weight="700" fill="${t.fg}">${rows.some(r => r.estimated) ? "about " : ""}${short(sum(rows.map(r => r.total)))}<tspan font-size="14" font-weight="400" fill="${t.mute}">  ${count > 31 ? `since ${date(time(since(company)), company.id !== "anthropic" ? { month: "long", year: "numeric" } : { month: "long" })}, by week` : `last ${count} days`}</tspan></text>`;
   // Same drawing as the page: weekly blocks for long ranges, square-root heights so quiet weeks show.
   for (const r of rows) {
     r.weeks = [];

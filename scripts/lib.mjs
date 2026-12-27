@@ -16,6 +16,7 @@ const COLORS = {
   "claude-sonnet-5-6": "#9d7cc4", "claude-sonnet-5-5": "#8562ad", "claude-sonnet-5": "#6f4f96", "claude-sonnet-4-6": "#5c4480",
   "claude-haiku-5-5": "#5f7fb8", "claude-haiku-4-5-20251001": "#4c669a",
   "gemini-app": "#4a86e8", "gemini-ai-mode": "#3fa9c9", "gemini-3.5-flash-medium": "#7a8fe0",
+  "gpt-6.1-sol": "#8fe0c0", "gpt-5.5": "#1f8a86", "gpt-5.4": "#2b7fa0", "gpt-5.2": "#5a7f9c", "gpt-5.6-luna": "#6fc0d6",
   "gpt-5.6-sol": "#2fa58c", "gpt-6-sol": "#57c4a3", "gpt-6-astra": "#8bcf6b", "gpt-reserve": "#7f8b99", "gpt-5.6-terra": "#4c8f5a", "gpt-6-luna": "#4aa8c4",
 };
 const NAMES = {
@@ -27,8 +28,8 @@ export function nameOf(id) {
   if (NAMES[id]) return NAMES[id];
   let m = id.match(/^claude-(\w+)-(\d+)(?:-(\d{1,2}))?(?:-\d{8})?$/);
   if (m) return `${cap(m[1])} ${m[2]}${m[3] ? `.${m[3]}` : ""}`;
-  m = id.match(/^gpt-([\d.]+)-(\w+)$/);
-  return m ? `GPT-${m[1]} ${cap(m[2])}` : id;
+  m = id.match(/^gpt-([\d.]+)(?:-(\w+))?$/);
+  return m ? `GPT-${m[1]}${m[2] ? ` ${cap(m[2])}` : ""}` : id;
 }
 export function load() {
   const { updated, tools, days } = json("usage.json");

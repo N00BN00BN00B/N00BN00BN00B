@@ -58,12 +58,12 @@ i make roblox games, and the apps and bots around them, with claude code and cod
 </details>
 
 <details>
-<summary>since june</summary>
+<summary>since march</summary>
 <br>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/companies/openai-all-dark.svg">
-  <img src="assets/companies/openai-all-light.svg" alt="OpenAI models since June" width="100%">
+  <img src="assets/companies/openai-all-light.svg" alt="OpenAI models since March" width="100%">
 </picture>
 
 </details>
