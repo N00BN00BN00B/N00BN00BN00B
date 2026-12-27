@@ -1,7 +1,7 @@
 // Builds everything people see: the README graph, the company fold-outs and docs/index.html.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { COMPANIES, load, logos } from "./lib.mjs";
-import "./year.mjs";
+import "./readme.mjs";
 
 const at = p => new URL(`../${p}`, import.meta.url);
 const { updated, geminiUpdated, days, models } = load();
